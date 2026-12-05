@@ -302,6 +302,7 @@
   // Solo sale por fullscreenchange la pantalla completa de esta entrada (exitFullscreen es asíncrono y el cambio de una
   // salida anterior puede llegar después de entrar otra vez).
   let projFs = false;
+  let pjTitle = null;   // el <h1> de la franja de arriba, solo mientras se proyecta
   const noop = () => {};
   const projOk = () => state.view === 'op' && !state.practice;
 
@@ -313,10 +314,10 @@
     document.body.classList.add('projecting');
     // El título de la página va en la cabecera, que se oculta: al proyectar, uno solo, visible en la franja de arriba
     // (se crea y se quita aquí, para que la página tenga siempre un único <h1>).
-    const h1 = document.createElement('h1');
-    h1.id = 'pjTitle';
-    h1.className = 'pj-title';
-    el.pjBar.prepend(h1);
+    pjTitle = document.createElement('h1');
+    pjTitle.id = 'pjTitle';
+    pjTitle.className = 'pj-title';
+    el.pjBar.prepend(pjTitle);
     renderProjectTitle();
     const root = document.documentElement;
     // Sin pantalla completa (el navegador no la da o no la deja), el modo funciona igual dentro de la ventana.
@@ -331,8 +332,7 @@
     if (!projecting) return;
     projecting = false;
     document.body.classList.remove('projecting');
-    const h1 = $('pjTitle');
-    if (h1) h1.remove();
+    if (pjTitle) { pjTitle.remove(); pjTitle = null; }
     el.pjLive.textContent = '';
     if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen().catch(noop); } catch (err) { /* ya fuera */ } }
     el.btnProject.hidden = !projOk();
@@ -341,10 +341,9 @@
   }
 
   function renderProjectTitle() {
-    const h1 = $('pjTitle');
-    if (!h1) return;
+    if (!pjTitle) return;
     const v = state.variant ? G.content[state.opId].variants[state.variant].name[state.lang] : null;
-    h1.textContent = v ? `${meta().name[state.lang]} · ${v}` : meta().name[state.lang];
+    pjTitle.textContent = v ? `${meta().name[state.lang]} · ${v}` : meta().name[state.lang];
   }
 
   el.btnProject.addEventListener('click', () => enterProject());
