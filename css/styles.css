@@ -941,3 +941,57 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 @media (max-width: 760px) {
   .portal-link { order: 3; flex-basis: 100%; margin-left: 0; }
 }
+
+/* ---------- Proyectar ----------
+   Pantalla completa para explicar en clase, como en el portal de redes: la animación ocupa la pantalla con el
+   pseudocódigo al lado (la línea del paso, resaltada) y, abajo, una franja con el paso y el reproductor en letra
+   grande. Se oculta lo que no sirve para explicar: la cabecera, los controles, «Para saber más» y el pie. */
+.pj-btn { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.pj-btn svg { width: 18px; height: 18px; flex: none; }
+.pj-bar, .pj-code { display: none; }
+
+body.projecting { overflow: hidden; }
+body.projecting .topbar, body.projecting .op-head, body.projecting .controls, body.projecting #routeCard,
+body.projecting #practiceCard, body.projecting .learn, body.projecting .foot, body.projecting .site-foot,
+body.projecting .drag-hint, body.projecting .player .bar, body.projecting #btnProject { display: none !important; }
+/* Fija a la ventana: nada de la página queda por encima ni por debajo. */
+body.projecting .stage {
+  position: fixed; inset: 0; z-index: 20; margin: 0;
+  border: 0; border-radius: 0; box-shadow: none; background: var(--card);
+  padding: 14px 24px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 32vw);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "bar bar" "viz code" "legend code" "narr player";
+  gap: 10px 24px;
+}
+body.projecting .pj-bar { grid-area: bar; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+body.projecting .pj-title { margin: 0; font-size: 1.6rem; line-height: 1.2; }
+body.projecting #viz { grid-area: viz; width: 100%; height: 100%; min-height: 0; }
+body.projecting .legend { grid-area: legend; margin: 0; font-size: 1.05rem; }
+body.projecting .pj-code { grid-area: code; display: flex; flex-direction: column; min-height: 0; }
+body.projecting .pj-code-title { margin: 0 0 6px; font-size: 1rem; font-weight: 600; color: var(--muted); }
+body.projecting #pjCode { flex: 1 1 0; min-height: 0; overflow: auto; margin: 0; font-size: 1.22rem; line-height: 1.55; }
+/* La franja de abajo: el paso (con la cadena del PMX, si la hay) y el reproductor. */
+body.projecting .narration { grid-area: narr; margin: 4px 0 16px; min-height: 0; max-height: 30vh; overflow: auto; }
+body.projecting .narration p { font-size: 1.5rem; line-height: 1.4; max-width: none; }
+body.projecting .chain .chain-label { font-size: 1.05rem; }
+body.projecting .chain .chip { font-size: 1.25rem; }
+body.projecting .player { grid-area: player; margin: 4px 0 16px; padding: 0; border: 0; flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 10px; }
+body.projecting .player-buttons { gap: 12px; }
+body.projecting .icon-btn { width: 64px; height: 64px; }
+body.projecting .icon-btn.play { width: 76px; height: 76px; }
+body.projecting .icon-btn svg { width: 28px; height: 28px; }
+body.projecting .progress { flex: none; min-width: 0; text-align: center; }
+body.projecting .counter { font-size: 1.15rem; }
+/* En pantallas estrechas o bajas (móvil, zoom del 200 %), el modo no se fija a la ventana: todo va uno debajo de otro
+   y la página se desplaza (WCAG 1.4.10). */
+@media (max-width: 760px), (max-height: 520px) {
+  body.projecting { overflow: auto; }
+  body.projecting .stage { position: static; display: flex; flex-direction: column; min-height: 100vh; padding: 12px 14px; gap: 12px; }
+  body.projecting #viz { height: auto; }
+  body.projecting #pjCode { flex: none; max-height: 60vh; }
+  body.projecting .narration { max-height: none; margin: 0; }
+  body.projecting .narration p { font-size: 1.2rem; }
+  body.projecting .player { margin: 0; }
+}

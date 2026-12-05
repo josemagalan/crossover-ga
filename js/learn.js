@@ -18,6 +18,7 @@
       explain: $('explainBody'), code: $('codeBlock'), refs: $('refList'),
       copy: $('btnCopy'), download: $('btnDownload'), status: $('copyStatus'),
       sync: $('syncToggle'), syncWrap: $('syncWrap'), hint: $('codeHint'),
+      pj: $('pjCode'),   // pseudocódigo al lado de la animación al proyectar (siempre pseudocódigo, siempre resaltado)
     };
 
     let kind = 'pseudo';
@@ -91,25 +92,33 @@
       return row;
     }
 
-    function renderCode() {
+    function pseudoCode() {
       const l = lang();
       const code = document.createElement('code');
+      const kws = content.keywords[l] || [];
+      const lines = content.pseudocodeFor ? content.pseudocodeFor(l, variant) : content.pseudocode[l];
+      lines.forEach((line) => {
+        const row = document.createElement('span');
+        row.className = 'line pseudo';
+        row.dataset.line = line.id;
+        row.style.setProperty('--indent', line.indent);
+        if (line.text.startsWith('//')) {
+          row.classList.add('comment');
+          row.textContent = line.text;
+        } else {
+          appendWithKeywords(row, line.text, kws);
+        }
+        code.append(row);
+      });
+      return code;
+    }
+
+    function renderCode() {
+      const l = lang();
+      let code = document.createElement('code');
+      if (els.pj) els.pj.replaceChildren(pseudoCode());
       if (kind === 'pseudo') {
-        const kws = content.keywords[l] || [];
-        const lines = content.pseudocodeFor ? content.pseudocodeFor(l, variant) : content.pseudocode[l];
-        lines.forEach((line) => {
-          const row = document.createElement('span');
-          row.className = 'line pseudo';
-          row.dataset.line = line.id;
-          row.style.setProperty('--indent', line.indent);
-          if (line.text.startsWith('//')) {
-            row.classList.add('comment');
-            row.textContent = line.text;
-          } else {
-            appendWithKeywords(row, line.text, kws);
-          }
-          code.append(row);
-        });
+        code = pseudoCode();
       } else {
         let inDoc = false;
         content.getCode(kind, l).replace(/\n$/, '').split('\n').forEach((line) => {
@@ -134,6 +143,20 @@
       els.code.querySelectorAll('.line.pseudo').forEach((row) => {
         row.classList.toggle('current', on && currentLines.indexOf(row.dataset.line) !== -1);
       });
+      if (!els.pj) return;
+      let first = null;
+      els.pj.querySelectorAll('.line.pseudo').forEach((row) => {
+        const cur = currentLines.indexOf(row.dataset.line) !== -1;
+        row.classList.toggle('current', cur);
+        if (cur && !first) first = row;
+      });
+      // Al proyectar, la línea del paso queda a la vista dentro de su caja (sin mover la página).
+      if (first && els.pj.clientHeight) {
+        const top = first.offsetTop - els.pj.offsetTop;
+        if (top < els.pj.scrollTop || top + first.offsetHeight > els.pj.scrollTop + els.pj.clientHeight) {
+          els.pj.scrollTop = Math.max(0, top - els.pj.clientHeight / 3);
+        }
+      }
     }
 
     function currentText() {

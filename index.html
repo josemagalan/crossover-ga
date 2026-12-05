@@ -94,7 +94,11 @@
         </details>
       </section>
 
-      <section class="card stage">
+      <section class="card stage" id="stage">
+        <div class="pj-bar" id="pjBar">
+          <button type="button" class="btn pj-exit" id="btnProjExit" data-i18n="projExit">Salir (Esc)</button>
+        </div>
+        <p id="pjLive" class="sr-only" aria-live="polite"></p>
         <svg id="viz" role="img" aria-labelledby="vizLabel">
           <title id="vizLabel"></title>
         </svg>
@@ -125,6 +129,7 @@
             <input type="range" id="speed" min="0.5" max="2.5" step="0.25" value="1">
             <output id="speedOut" for="speed">1×</output>
           </div>
+          <button type="button" class="btn pj-btn" id="btnProject" data-i18n-aria="projLabel" aria-label="Proyectar a pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg> <span data-i18n="projButton">Proyectar</span></button>
         </div>
 
         <div class="narration" id="narrationBox" aria-live="polite">
@@ -133,6 +138,11 @@
         </div>
 
         <ul class="legend" id="legend"></ul>
+
+        <aside class="pj-code" id="pjCodeBox" aria-labelledby="pjCodeTitle">
+          <h2 class="pj-code-title" id="pjCodeTitle" data-i18n="codePseudo">Pseudocódigo</h2>
+          <pre id="pjCode" class="code" data-kind="pseudo" tabindex="0"></pre>
+        </aside>
       </section>
 
       <section class="card routes" id="routeCard" hidden aria-labelledby="routes-title">
